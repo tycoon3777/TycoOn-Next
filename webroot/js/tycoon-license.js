@@ -83,12 +83,28 @@ export async function loadSavedLicense(currentHwid) {
   return { unlocked: false, key: '' }
 }
 
+export async function getBootHwFp() {
+  const cmd = `
+    _ser=$(getprop ro.boot.serialno 2>/dev/null | tr -d '\\r\\n')
+    [ -z "$_ser" ] && _ser=$(getprop ro.serialno 2>/dev/null | tr -d '\\r\\n')
+    _br=$(getprop ro.product.brand 2>/dev/null | tr -d '\\r\\n')
+    _dv=$(getprop ro.product.device 2>/dev/null | tr -d '\\r\\n')
+    _hw=$(getprop ro.hardware 2>/dev/null | tr -d '\\r\\n')
+    _md=$(getprop ro.product.model 2>/dev/null | tr -d '\\r\\n')
+    _raw="TYCOON-BOOT|\${_ser}|\${_br}|\${_dv}|\${_hw}|\${_md}"
+    printf '%s' "$_raw" | /system/bin/sha256sum | cut -c1-16 | tr 'a-f' 'A-F'
+  `
+  const res = await exec(cmd).catch(() => ({ errno: 1, stdout: '' }))
+  return (res && res.stdout ? res.stdout.trim() : '')
+}
+
 export async function saveLicense(hwid, key) {
   const safeHwid = hwid.trim().toUpperCase()
   const safeKey = key.trim()
+  const bootFp = await getBootHwFp()
   const payload = JSON.stringify({ hwid: safeHwid, key: safeKey })
   const res = await exec(
-    `mkdir -p ${TYCOON_DIR} && printf '%s' '${safeHwid}' > ${TYCOON_DIR}/hwid.lock && printf '%s' '${payload}' > ${TYCOON_DIR}/license.json && chmod 600 ${TYCOON_DIR}/hwid.lock ${TYCOON_DIR}/license.json`
+    `mkdir -p ${TYCOON_DIR} && printf '%s' '${safeHwid}' > ${TYCOON_DIR}/hwid.lock && printf '%s' '${bootFp}' > ${TYCOON_DIR}/hw_fp.lock && printf '%s' '${payload}' > ${TYCOON_DIR}/license.json && chmod 600 ${TYCOON_DIR}/hwid.lock ${TYCOON_DIR}/hw_fp.lock ${TYCOON_DIR}/license.json`
   )
   if (res.errno === 0) {
     localStorage.setItem('/TycoOnNext/hwid', safeHwid)

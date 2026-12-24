@@ -54,6 +54,18 @@ html, body {
   filter: saturate(1.12) contrast(1.06);
 }
 
+#tycoon_bg_video::-webkit-media-controls,
+#tycoon_bg_video::-webkit-media-controls-enclosure,
+#tycoon_bg_video::-webkit-media-controls-panel,
+#tycoon_bg_video::-webkit-media-controls-play-button,
+#tycoon_bg_video::-webkit-media-controls-start-playback-button,
+#tycoon_bg_video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 #tycoon_bg_scrim {
   position: fixed;
   inset: 0;
@@ -98,7 +110,7 @@ html, body {
 }
 
 .panel {
-  padding-bottom: 120px;
+  padding-bottom: 145px;
 }
 
 /* Hero Brand Bar */

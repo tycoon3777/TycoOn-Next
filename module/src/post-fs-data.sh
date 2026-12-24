@@ -45,23 +45,39 @@ create_sys_perm $TMP_PATH
 #         so that it never duplicates the module status in there.
 cp "$MODDIR/module.prop.bak" "$MODDIR/module.prop"
 
-get_tycoon_hwid() {
-  _aid=$(settings get secure android_id 2>/dev/null | tr -d '\r\n')
-  _ser=$(getprop ro.serialno 2>/dev/null | tr -d '\r\n')
+get_boot_hw_fp() {
+  _ser=$(getprop ro.boot.serialno 2>/dev/null | tr -d '\r\n')
+  [ -z "$_ser" ] && _ser=$(getprop ro.serialno 2>/dev/null | tr -d '\r\n')
   _br=$(getprop ro.product.brand 2>/dev/null | tr -d '\r\n')
   _dv=$(getprop ro.product.device 2>/dev/null | tr -d '\r\n')
   _hw=$(getprop ro.hardware 2>/dev/null | tr -d '\r\n')
   _md=$(getprop ro.product.model 2>/dev/null | tr -d '\r\n')
-  _raw="TYCOON-NEXT|${_aid}|${_ser}|${_br}|${_dv}|${_hw}|${_md}"
-  _hex=$(printf '%s' "$_raw" | /system/bin/sha256sum | cut -c1-12 | tr 'a-f' 'A-F')
-  printf 'TNXT-%s-%s-%s' "$(printf '%s' "$_hex" | cut -c1-4)" "$(printf '%s' "$_hex" | cut -c5-8)" "$(printf '%s' "$_hex" | cut -c9-12)"
+  _raw="TYCOON-BOOT|${_ser}|${_br}|${_dv}|${_hw}|${_md}"
+  printf '%s' "$_raw" | /system/bin/sha256sum | cut -c1-16 | tr 'a-f' 'A-F'
 }
 
+set +e
 TYCOON_DIR=/data/adb/tycoon_next
-CURRENT_HWID=$(get_tycoon_hwid)
-SAVED_HWID=$(cat "$TYCOON_DIR/hwid.lock" 2>/dev/null | tr -d '\r\n')
+TYCOON_LICENSE_OK=0
+if [ -s "$TYCOON_DIR/license.json" ] && grep -q "TYC1-" "$TYCOON_DIR/license.json" 2>/dev/null; then
+  SAVED_HW_FP=$(cat "$TYCOON_DIR/hw_fp.lock" 2>/dev/null | tr -d '\r\n')
+  SAVED_HWID=$(cat "$TYCOON_DIR/hwid.lock" 2>/dev/null | tr -d '\r\n')
+  BOOT_HW_FP=$(get_boot_hw_fp)
+  if [ -n "$SAVED_HW_FP" ]; then
+    if [ "$SAVED_HW_FP" = "$BOOT_HW_FP" ]; then
+      TYCOON_LICENSE_OK=1
+    fi
+  elif [ -n "$SAVED_HWID" ]; then
+    # Migrate already-activated devices created before boot hw_fp.lock existed
+    mkdir -p "$TYCOON_DIR"
+    printf '%s' "$BOOT_HW_FP" > "$TYCOON_DIR/hw_fp.lock"
+    chmod 600 "$TYCOON_DIR/hw_fp.lock"
+    TYCOON_LICENSE_OK=1
+  fi
+fi
+set -e
 
-if [ -z "$SAVED_HWID" ] || [ "$SAVED_HWID" != "$CURRENT_HWID" ] || ! grep -q "TYC1-" "$TYCOON_DIR/license.json" 2>/dev/null; then
+if [ "$TYCOON_LICENSE_OK" != "1" ]; then
   sed -i "s|^description=|description=[🔒 Locked - Open WebUI to Activate] |" "$MODDIR/module.prop"
   exit 0
 fi

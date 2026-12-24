@@ -1,5 +1,5 @@
 import { exec, toast } from '../../kernelsu.js'
-import { getDeviceHwid, loadSavedLicense, saveLicense, verifyLicenseKey } from '../../tycoon-license.js'
+import { getBootHwFp, getDeviceHwid, loadSavedLicense, saveLicense, verifyLicenseKey } from '../../tycoon-license.js'
 
 import { whichCurrentPage } from '../navbar.js'
 import { getStrings } from '../pageLoader.js'
@@ -158,6 +158,10 @@ async function _setupLicenseCard() {
   const saved = await loadSavedLicense(hwid)
   if (saved.unlocked) {
     applyUnlockedUI()
+    const bootFp = await getBootHwFp()
+    if (bootFp) {
+      exec(`mkdir -p /data/adb/tycoon_next && printf '%s' '${bootFp}' > /data/adb/tycoon_next/hw_fp.lock && chmod 600 /data/adb/tycoon_next/hw_fp.lock`).catch(() => {})
+    }
   }
 
   copyBtn.onclick = async () => {
@@ -219,8 +223,12 @@ export async function loadOnceView() {
   await _setupLicenseCard()
 
   const bgVid = document.getElementById('tycoon_bg_video')
-  if (bgVid && bgVid.paused) {
-    bgVid.play().catch(() => {})
+  if (bgVid) {
+    bgVid.muted = true
+    const tryPlay = () => bgVid.play().catch(() => {})
+    tryPlay()
+    document.addEventListener('touchstart', tryPlay, { once: true, passive: true })
+    document.addEventListener('click', tryPlay, { once: true, passive: true })
   }
 
   loading_screen.style.display = 'none'
