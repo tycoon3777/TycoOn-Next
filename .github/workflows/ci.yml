@@ -1,13 +1,16 @@
-name: Untrusted CI
+name: TycoOn Next CI
 
 on:
+  push:
+    branches: [ main ]
   pull_request:
-  merge_group:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -22,14 +25,36 @@ jobs:
         run: |
           make all -j$(nproc)
 
+      - name: Collect outputs
+        id: outputs
+        run: |
+          releaseZip=$(ls build/out/TycoOn-Next-*-release.zip | head -n1)
+          debugZip=$(ls build/out/TycoOn-Next-*-debug.zip | head -n1)
+          echo "releaseZip=$releaseZip" >> $GITHUB_OUTPUT
+          echo "debugZip=$debugZip" >> $GITHUB_OUTPUT
+          echo "tagName=tycoon-next-$(git rev-list HEAD --count)" >> $GITHUB_OUTPUT
+
       - name: Upload release
         uses: actions/upload-artifact@v7
         with:
-          path: "build/out/ReZygisk-v*-release.zip"
+          path: "build/out/TycoOn-Next-v*-release.zip"
           archive: false
 
       - name: Upload debug
         uses: actions/upload-artifact@v7
         with:
-          path: "build/out/ReZygisk-v*-debug.zip"
+          path: "build/out/TycoOn-Next-v*-debug.zip"
           archive: false
+
+      - name: Upload to GitHub release
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        uses: softprops/action-gh-release@v3
+        with:
+          fail_on_unmatched_files: true
+          token: ${{ secrets.GITHUB_TOKEN }}
+          name: ${{ steps.outputs.outputs.tagName }}
+          body: ${{ github.event.head_commit.message }}
+          files: |
+            ${{ steps.outputs.outputs.releaseZip }}
+            ${{ steps.outputs.outputs.debugZip }}
+          tag_name: ${{ steps.outputs.outputs.tagName }}

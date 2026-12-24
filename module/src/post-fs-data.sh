@@ -41,9 +41,30 @@ rm -rf "$TMP_PATH"
 
 create_sys_perm $TMP_PATH
 
-# INFO: We need to cleanup the module.prop to its default state before ReZygisk writes to it
+# INFO: We need to cleanup the module.prop to its default state before TycoOn Next writes to it
 #         so that it never duplicates the module status in there.
 cp "$MODDIR/module.prop.bak" "$MODDIR/module.prop"
+
+get_tycoon_hwid() {
+  _aid=$(settings get secure android_id 2>/dev/null | tr -d '\r\n')
+  _ser=$(getprop ro.serialno 2>/dev/null | tr -d '\r\n')
+  _br=$(getprop ro.product.brand 2>/dev/null | tr -d '\r\n')
+  _dv=$(getprop ro.product.device 2>/dev/null | tr -d '\r\n')
+  _hw=$(getprop ro.hardware 2>/dev/null | tr -d '\r\n')
+  _md=$(getprop ro.product.model 2>/dev/null | tr -d '\r\n')
+  _raw="TYCOON-NEXT|${_aid}|${_ser}|${_br}|${_dv}|${_hw}|${_md}"
+  _hex=$(printf '%s' "$_raw" | /system/bin/sha256sum | cut -c1-12 | tr 'a-f' 'A-F')
+  printf 'TNXT-%s-%s-%s' "$(printf '%s' "$_hex" | cut -c1-4)" "$(printf '%s' "$_hex" | cut -c5-8)" "$(printf '%s' "$_hex" | cut -c9-12)"
+}
+
+TYCOON_DIR=/data/adb/tycoon_next
+CURRENT_HWID=$(get_tycoon_hwid)
+SAVED_HWID=$(cat "$TYCOON_DIR/hwid.lock" 2>/dev/null | tr -d '\r\n')
+
+if [ -z "$SAVED_HWID" ] || [ "$SAVED_HWID" != "$CURRENT_HWID" ] || ! grep -q "TYC1-" "$TYCOON_DIR/license.json" 2>/dev/null; then
+  sed -i "s|^description=|description=[🔒 Locked - Open WebUI to Activate] |" "$MODDIR/module.prop"
+  exit 0
+fi
 
 # INFO: Utilize the one with the biggest output, as some devices with Tango have the full list
 #         in ro.product.cpu.abilist but others only have a subset there, and the full list in

@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html id="main_html" lang="en" dir="none">
   <head>
-    <meta name="viewport" content="initial-scale=1, width=device-width" />
-    <meta name="viewport" content="viewport-fit=cover" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover" />
+    <title>TycoOn Next</title>
 
     <link rel="stylesheet" type="text/css" href="https://mui.kernelsu.org/internal/insets.css">
 
@@ -11,11 +10,16 @@
     <link rel="stylesheet" href="index.css">
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/icons.css">
+    <link rel="stylesheet" href="css/tycoon.css">
 
     <script src="js/pages/pageLoader.js" type="module"></script>
     <script src="js/preloader.js" type="module"></script>
   </head>
   <body id="main_body">
+    <!-- Fullscreen Background Video -->
+    <video id="tycoon_bg_video" src="assets/bgm.mp4" autoplay loop muted playsinline preload="auto"></video>
+    <div id="tycoon_bg_scrim"></div>
+
     <!-- INFO: Loading screen -->
     <div id="loading_screen">
       <div id="backport_errorh" class="loader"></div>
@@ -35,7 +39,6 @@
         <div class="navicon_support nav_dimc">
           <input id="n_home" type="radio" name="navbutton" value="home"/>
           <label class="radio nav_dimc" for="n_home">
-
             <div class="navicon_support nav_dimc" style="display: grid; place-items: center;">
               <div class="navicon_support nav_dimc" style="display: grid; place-items: center; width: 65px;">
                 <div style="grid-area: 1 / 1;" id="ni_home"></div>
@@ -49,7 +52,6 @@
         <div class="navicon_support nav_dimc">
           <input id="n_modules" type="radio" name="navbutton" value="modules"/>
           <label class="radio nav_dimc" for="n_modules">
-
             <div class="navicon_support nav_dimc" style="display: grid; place-items: center;">
               <div class="navicon_support nav_dimc" style="display: grid; place-items: center; width: 65px;">
                 <div style="grid-area: 1 / 1;" id="ni_modules"></div>
@@ -63,7 +65,6 @@
         <div class="navicon_support nav_dimc">
           <input id="n_actions" type="radio" name="navbutton" value="actions"/>
           <label class="radio nav_dimc" for="n_actions">
-
             <div class="navicon_support nav_dimc" style="display: grid; place-items: center;">
               <div class="navicon_support nav_dimc" style="display: grid; place-items: center; width: 65px;">
                 <div style="grid-area: 1 / 1;" id="ni_actions"></div>
@@ -71,14 +72,12 @@
               </div>
               <div id="nav_actions_title" class="navtitle nav_dimc">Actions</div>
             </div>
-
           </label>
         </div>
 
         <div class="navicon_support nav_dimc">
           <input id="n_settings" type="radio" name="navbutton" value="settings"/>
           <label class="radio nav_dimc" for="n_settings">
-
             <div class="navicon_support nav_dimc" style="display: grid; place-items: center;">
               <div class="navicon_support nav_dimc" style="display: grid; place-items: center; width: 65px;">
                 <div style="grid-area: 1 / 1;" id="ni_settings"></div>
@@ -88,7 +87,7 @@
             </div>
           </label>
         </div>
-        <!-- INFO: Below are mini page options, they don't not show in the navbar. It use for a way to go back to main pages -->
+        <!-- INFO: Below are mini page options -->
         <div style="display: none;">
           <input id="n_mini_settings_language" style="display: none;" type="radio" name="navbutton" value="mini_settings_language"/>
           <div id="ni_mini_settings_language" style="display: none;"></div>

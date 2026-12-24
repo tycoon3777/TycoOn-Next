@@ -1,58 +1,90 @@
 <div class="panel">
-  <div class="header">ReZygisk</div>
+  <div class="header">
+    <span>TycoOn Next</span>
+    <span class="tyc-dev-pill">Dev:- TycoOn</span>
+  </div>
 
-  <!-- INFO: Status card -->
+  <!-- Hero Brand Card -->
+  <div class="tyc-hero">
+    <img class="tyc-hero-icon" src="assets/icon.png" alt="TycoOn">
+    <div class="tyc-hero-meta">
+      <div class="tyc-brand-title">TycoOn Next</div>
+      <div class="tyc-brand-sub">Another Fix By TycoOn</div>
+    </div>
+  </div>
+
+  <!-- Status Card -->
   <div id="info_card" class="bright card list">
-    <div class="brightc" style="display: flex; align-items: center;">
-      <div id="rz_icon_state" class="brightc" style="display: flex; align-items: center;">
-        <img class="brightc" src="assets/mark.svg">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <div id="rz_icon_state" style="display: flex; align-items: center;">
+        <img src="assets/mark.svg" alt="">
       </div>
-
-      <div id="rz_state" class="brightc lock" style="font-size: 1.2em; padding-left: 15px;">
-        {{unknown}}
+      <div style="flex: 1;">
+        <div class="tyc-section-label" style="margin-bottom: 2px;">Engine Status</div>
+        <div id="rz_state" class="lock" style="font-size: 1.15em; font-weight: 700;">
+          {{unknown}}
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- INFO: Info card -->
+  <!-- HWID Key Activation Card -->
+  <div id="tyc_license_card" class="card tyc-license-card">
+    <div class="tyc-license-head">
+      <span class="tyc-section-label" style="margin: 0;">License Activation</span>
+      <span id="tyc_license_badge" class="tyc-badge tyc-badge-locked">Locked</span>
+    </div>
+    <div style="font-size: 12px; color: var(--tyc-muted);">
+      Send your Hardware ID to TycoOn to get your single-device unlock key.
+    </div>
+    <div class="tyc-hwid-box">
+      <div>
+        <div style="font-size: 10px; letter-spacing: 0.7px; color: var(--tyc-muted);">HARDWARE ID</div>
+        <div id="tyc_hwid_text" class="tyc-hwid-code">TNXT-0000-0000-0000</div>
+      </div>
+      <button id="tyc_copy_hwid_btn" type="button" class="tyc-btn tyc-btn-ghost">Copy</button>
+    </div>
+    <div id="tyc_license_form">
+      <input id="tyc_key_input" class="tyc-input" type="text" placeholder="Enter Unlock Key (TYC1-...)" autocomplete="off" spellcheck="false" />
+      <button id="tyc_unlock_btn" type="button" class="tyc-btn tyc-btn-primary">Verify &amp; Unlock Module</button>
+    </div>
+    <div id="tyc_license_msg" class="tyc-license-msg">Waiting for activation key...</div>
+  </div>
+
+  <!-- System & Zygote Info Card -->
   <div class="dim card">
-    <div class="dimc" style="margin-bottom: 14px;">
-      <div class="dimc" style="font-size: 0.8em">ROM / Kernel</div>
+    <div class="tyc-section-label">System Overview</div>
+    <div class="tyc-grid">
+      <div id="android_version" class="tyc-stat-tile">
+        <div class="tyc-stat-label">{{androidVersion}}</div>
+        <div class="tyc-stat-value" id="android_version_div">{{unknown}}</div>
+      </div>
+      <div id="kernel_version" class="tyc-stat-tile">
+        <div class="tyc-stat-label">{{linuxKernelVersion}}</div>
+        <div class="tyc-stat-value" id="kernel_version_div">{{unknown}}</div>
+      </div>
+      <div class="tyc-stat-tile">
+        <div class="tyc-stat-label">{{info.version}}</div>
+        <div class="tyc-stat-value" id="version_code">{{unknown}}</div>
+      </div>
+      <div class="tyc-stat-tile">
+        <div class="tyc-stat-label">{{info.root}}</div>
+        <div class="tyc-stat-value" id="root_impl">{{unknown}}</div>
+      </div>
     </div>
 
-    <div id="android_version" class="dimc">
-      <div class="dimc" style="font-size: 17px">{{androidVersion}}</div>
-      <div class="dimc desc" id="android_version_div" style="font-size: 13px; margin-top: 1px;">{{unknown}}</div>
-    </div>
-    <div id="kernel_version" class="dimc" style="margin-top: 5px;">
-      <div class="dimc" style="font-size: 17px">{{linuxKernelVersion}}</div>
-      <div class="dimc desc" id="kernel_version_div" style="font-size: 13px; margin-top: 1px;">{{unknown}}</div>
-    </div>
-
-    <div class="dimc" style="margin-top: 18px; margin-bottom: 14px;">
-      <div class="dimc" style="font-size: 0.8em;">Root / ReZygisk</div>
-    </div>
-
-    <div class="dimc content">
-      <div class="dimc" style="font-size: 17px">{{info.version}}</div>
-      <div class="dimc desc" id="version_code" style="font-size: 13px; margin-top: 1px;">{{unknown}}</div>
-    </div>
-    <div class="dimc content">
-      <div class="dimc" style="font-size: 17px">{{info.root}}</div>
-      <div class="dimc desc" id="root_impl" style="font-size: 13px; margin-top: 1px;">{{unknown}}</div>
-    </div>
-
-    <div id="zygote_class" class="dimc" style="margin-top: 12px; margin-bottom: 14px;">
-      <div class="dimc" style="font-size: 0.8em">Zygotes</div>
-    </div>
-
-    <div id="zygote32" class="dimc content">
-      <div class="dimc" style="font-size: 17px">Zygote32</div>
-      <div class="dimc desc" id="zygote32_status" style="font-size: 13px; margin-top: 1px;">{{unknown}}</div>
-    </div>
-    <div id="zygote64" class="dimc">
-      <div class="dimc" style="font-size: 17px">Zygote64</div>
-      <div class="dimc desc" id="zygote64_status" style="font-size: 13px; margin-top: 1px;">{{unknown}}</div>
+    <div id="zygote_class" style="margin-top: 16px;">
+      <div class="tyc-section-label">Zygote Injection</div>
+      <div class="tyc-grid">
+        <div id="zygote64" class="tyc-stat-tile">
+          <div class="tyc-stat-label">Zygote64</div>
+          <div class="tyc-stat-value" id="zygote64_status">{{unknown}}</div>
+        </div>
+        <div id="zygote32" class="tyc-stat-tile">
+          <div class="tyc-stat-label">Zygote32</div>
+          <div class="tyc-stat-value" id="zygote32_status">{{unknown}}</div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

@@ -9,13 +9,13 @@
 
 __attribute__((visibility("default")))
 void entry(void *addr, size_t size, int tango_flag, int clear_ptrace_msg) {
-  LOGD("ReZygisk%s library injected, version %s", tango_flag ? " [TANGO]" : "", ZKSU_VERSION);
+  LOGD("TycoOn Next%s library injected, version %s", tango_flag ? " [TANGO]" : "", ZKSU_VERSION);
 
   start_addr = addr;
   block_size = size;
 
   struct stat self_stat;
-  if (stat("/data/adb/modules/rezygisk/lib" LP_SELECT("", "64") "/libzygisk.so", &self_stat) != 0) {
+  if (stat("/data/adb/modules/tycoon_next/lib" LP_SELECT("", "64") "/libzygisk.so", &self_stat) != 0) {
     PLOGE("Failed to stat self library");
 
     return;
